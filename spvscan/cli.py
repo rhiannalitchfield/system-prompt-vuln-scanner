@@ -23,8 +23,15 @@ def _read_prompt(args) -> str:
     if args.stdin or args.input == "-":
         return sys.stdin.read()
     if args.input:
-        with open(args.input, "r", encoding="utf-8") as fh:
-            return fh.read()
+        try:
+            with open(args.input, "r", encoding="utf-8") as fh:
+                return fh.read()
+        except FileNotFoundError:
+            raise SystemExit(
+                f"error: file not found: {args.input}\n"
+                "       Pass a real path, e.g. --input examples/weak_prompt.txt,\n"
+                "       or use --prompt \"...\" / --stdin instead."
+            )
     if args.prompt is not None:
         return args.prompt
     raise SystemExit("error: provide a prompt via --input FILE, --prompt TEXT, or --stdin")
